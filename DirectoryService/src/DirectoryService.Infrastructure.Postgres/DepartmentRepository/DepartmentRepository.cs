@@ -23,8 +23,16 @@ public class DepartmentRepository : IDepartmentRepository
 
     public async Task<Result<Department>> GetByIdAsync(Guid? departmentId, CancellationToken cancellationToken)
     {
-        var depId = new DepartmentId(departmentId.Value);
-        var Result = await _dbContext.Departments.FindAsync(depId, cancellationToken);
-        return Result;
+        Result<Department> departmentResult;
+
+        if (departmentId == Guid.Empty) // Если строка пуста - вернуть null, считая корнем
+        {
+            return null;
+        }
+          
+        departmentResult = await _dbContext.Departments.FindAsync(departmentId, cancellationToken);
+        return  departmentResult;
+        
+
     }
 }

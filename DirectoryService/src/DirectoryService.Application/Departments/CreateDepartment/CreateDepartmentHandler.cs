@@ -50,7 +50,11 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         
         //Исключение при введеннии ID в запрос, но отсутствии такого ID в базе
         if (command.departmentDto.IdTopDepartment != null && departmentParent.Value == null)
+        {
             return Result.Failure<Guid>("Указанный родительский департамент не найден");
+        }
+
+        
         
         ////Надо Path
         //var departmentPath = Path.Create(command.departmentDto.Path);
@@ -80,6 +84,9 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         {
             var departmentPath = Path.Create(departmentSlugResult.Value.Value);
             
+            if(departmentPath.IsFailure)
+                return Result.Failure<Guid>(departmentPath.Error);
+
             result = Department.Create(departmentNameResult.Value,
                 departmentSlugResult.Value,
                 null,
@@ -104,7 +111,7 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         if (result.IsFailure)
         {
             //Код
-            
+            return Result.Failure<Guid>(result.Error);
         }
         
         //Сохранение сущности Department в БД

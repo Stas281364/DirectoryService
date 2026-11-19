@@ -19,6 +19,7 @@ public sealed class DepartmentLocation
     [SetsRequiredMembers]
     public DepartmentLocation(Guid locationId, Guid departmentId)
     {
+        Id = Guid.NewGuid();
         LocationId = new LocationId(locationId);
         DepartmentId = new DepartmentId(departmentId);
     }
