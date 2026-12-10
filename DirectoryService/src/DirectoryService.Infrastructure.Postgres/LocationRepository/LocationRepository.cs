@@ -2,6 +2,7 @@
 using CSharpFunctionalExtensions;
 using DirectoryService.Application.Locations;
 using DirectoryService.Domain.Locations;
+using Microsoft.EntityFrameworkCore;
 
 namespace DirectoryService.Infrastructure.Postgres;
 
@@ -14,7 +15,7 @@ public class  LocationRepository : ILocationRepository
         _dbContext = context;
     }
 
-    public async Task<Guid> AddAsync(Location location, CancellationToken cancellationToken)
+    public async Task<Guid> AddAsyncLocation(Location location, CancellationToken cancellationToken)
     {
         await _dbContext.Locations.AddAsync(location, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -26,4 +27,18 @@ public class  LocationRepository : ILocationRepository
     public Task<Guid> DeleteAsync(Guid locationId, CancellationToken cancellationToken) => throw new NotImplementedException();
 
     public Task<Location> GetByIdAsync(Guid locationId, CancellationToken cancellationToken) => throw new NotImplementedException();
+
+    public async Task<List<Guid>> GetAllExistingIdLocationAsync(List<Guid> requestIds, CancellationToken cancellationToken)
+    {
+        var ids = requestIds.Select(g => new LocationId(g)).ToList();
+
+        var locations = await _dbContext.Locations
+            .Where(l => ids.Contains(l.Id))
+            .Select(l => l.Id)
+            .ToListAsync(cancellationToken);
+
+        return locations
+            .Select(l => l.value)
+            .ToList();
+    }
 }
