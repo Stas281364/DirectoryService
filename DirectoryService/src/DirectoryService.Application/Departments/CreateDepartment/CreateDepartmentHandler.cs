@@ -67,11 +67,11 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         Result<Department> result;
         
         //Проверка на "Несуществующие идентификаторы" 
-        var locationIds = command.departmentDto.LocationIds;
+        var locationIds = command.departmentDto.LocationIds ?? [];
         if (locationIds.Any())
         {
             var existingLocations = await _locationRepository.GetAllExistingIdLocationAsync(locationIds, cancellationToken);
-            var missingLocation = locationIds.Except(existingLocations);
+            var missingLocation = locationIds.Except(existingLocations).ToList();
 
             if (missingLocation.Any())
             {
@@ -99,6 +99,8 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         {
             string fullPath = $"{departmentParent.Value.Path.Value}/{departmentSlugResult.Value.Value}";
             var departmentPath = Path.Create(fullPath);
+            if (departmentPath.IsFailure)
+                return Result.Failure<Guid>(departmentPath.Error);
             
             result = Department.Create(departmentNameResult.Value,
                 departmentSlugResult.Value,

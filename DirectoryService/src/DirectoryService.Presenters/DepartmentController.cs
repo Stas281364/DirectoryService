@@ -16,6 +16,10 @@ public class DepartmentController : ControllerBase
     {
         var command = new CreateDepartmentCommand(request, cancellationToken);
         var department = await handler.Handle(command, cancellationToken);
+        if (department.IsFailure)
+        {
+            return BadRequest(department.Error);
+        }
         return Ok("Create Department");
     }
 

@@ -25,7 +25,7 @@ public class DepartmentRepository : IDepartmentRepository
     {
         Result<Department> departmentResult;
 
-        if (departmentId == Guid.Empty) // Если строка пуста - вернуть null, считая корнем
+        if (departmentId is null) // Если строка пуста - вернуть null, считая корнем
         {
             return null;
         }

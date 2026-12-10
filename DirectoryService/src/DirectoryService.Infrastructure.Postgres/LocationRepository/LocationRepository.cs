@@ -30,9 +30,15 @@ public class  LocationRepository : ILocationRepository
 
     public async Task<List<Guid>> GetAllExistingIdLocationAsync(List<Guid> requestIds, CancellationToken cancellationToken)
     {
-        return await _dbContext.Locations
-            .Where(l => requestIds.Contains(l.Id.value))
-            .Select(l => l.Id.value)
+        var ids = requestIds.Select(g => new LocationId(g)).ToList();
+
+        var locations = await _dbContext.Locations
+            .Where(l => ids.Contains(l.Id))
+            .Select(l => l.Id)
             .ToListAsync(cancellationToken);
+
+        return locations
+            .Select(l => l.value)
+            .ToList();
     }
 }

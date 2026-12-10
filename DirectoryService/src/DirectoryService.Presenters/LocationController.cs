@@ -28,6 +28,10 @@ public class LocationController : Controller
         
         var command = new CreateLocationCommand(request, cancellationToken);
         var locationId = await handler.Handle(command, cancellationToken);
+        if (locationId.IsFailure)
+        {
+            return BadRequest(locationId.Error);
+        }
         return Ok($"Created Location with id: {locationId}");
     }
 

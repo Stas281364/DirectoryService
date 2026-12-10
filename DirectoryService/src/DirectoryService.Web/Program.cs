@@ -30,7 +30,7 @@ builder.Services.AddProgramDependencies();
 
 //Здесь я говорю DI что подаставить (какой объект класса) когда заходит речь про ILocationRepository
 builder.Services.AddScoped<ILocationRepository, LocationRepository>(); //Для EF core реализации
-builder.Services.AddScoped<ILocationRepository, NpgSqlLocationRepositoryDapper>(); //Для Dapper реализации
+//builder.Services.AddScoped<ILocationRepository, NpgSqlLocationRepositoryDapper>(); //Для Dapper реализации
 
 
 
